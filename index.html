@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Hamster Evolution</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #00bfff;
+      --secondary: #ff4d94;
+      --accent: #ffcc00;
+      --dark: #111;
+      --darker: #0a0a0a;
+      --light: #fff;
+      --gray: #333;
+      --light-gray: #aaa;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--darker);
+      color: var(--light);
+      overflow-x: hidden;
+      position: relative;
+      min-height: 100vh;
+      padding-bottom: 70px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--gray);
+      margin-bottom: 20px;
+    }
+
+    .currency {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .currency i {
+      color: var(--accent);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-around;
+      background-color: var(--dark);
+      padding: 12px 0;
+      border-top: 1px solid var(--gray);
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: color 0.3s;
+      color: var(--light-gray);
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item i {
+      font-size: 1.2rem;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* Home Screen */
+    #home-screen {
+      text-align: center;
+    }
+
+    .hamster-container {
+      position: relative;
+      margin: 30px 0;
+    }
+
+    #hamster {
+      width: 150px;
+      height: 150px;
+      background: linear-gradient(45deg, var(--primary), var(--secondary));
+      border-radius: 50%;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 4rem;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 0 30px rgba(0, 191, 255, 0.3);
+      transition: transform 0.1s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #hamster:active {
+      transform: scale(0.95);
+    }
+
+    .stats {
+      background-color: var(--dark);
+      padding: 15px;
+      border-radius: 10px;
+      margin: 20px 0;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background-color: var(--gray);
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 5px 0 15px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      width: 0%;
+      transition: width 0.5s;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 50px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-primary {
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+    }
+
+    .btn-secondary {
+      background-color: var(--gray);
+      color: white;
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: var(--dark);
+    }
+
+    /* Work Screen */
+    #work-screen {
+      padding: 20px 0;
+    }
+
+    .work-header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .work-header h2 {
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .work-header p {
+      color: var(--light-gray);
+    }
+
+    .job-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .job-card {
+      background-color: var(--dark);
+      border-radius: 15px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      border: 1px solid var(--gray);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .job-card:active {
+      transform: scale(0.98);
+    }
+
+    .job-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .job-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(45deg, var(--primary), var(--secondary));
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+    }
+
+    .job-info {
+      flex: 1;
+    }
+
+    .job-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .job-description {
+      color: var(--light-gray);
+      font-size: 0.9rem;
+    }
+
+    .job-stats {
+      display: flex;
+      justify-content: space-between;
+      background-color: var(--darker);
+      padding: 10px 15px;
+      border-radius: 10px;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat i {
+      color: var(--accent);
+    }
+
+    .job-action {
+      display: flex;
+      justify-content: center;
+    }
+
+    .work-btn {
+      padding: 12px 30px;
+      width: 100%;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .work-btn:active {
+      transform: scale(0.95);
+    }
+
+    .work-btn.working {
+      background: var(--gray);
+      color: var(--light-gray);
+    }
+
+    /* Animations */
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+      40% {transform: translateY(-20px);}
+      60% {transform: translateY(-10px);}
+    }
+
+    @keyframes pulse {
+      0% {transform: scale(1);}
+      50% {transform: scale(1.05);}
+      100% {transform: scale(1);}
+    }
+
+    @keyframes fly {
+      0% {transform: translateY(0) rotate(0deg); opacity: 1;}
+      100% {transform: translateY(-100px) rotate(20deg); opacity: 0;}
+    }
+
+    .coin {
+      position: absolute;
+      font-size: 1.5rem;
+      animation: fly 1s ease-out forwards;
+      z-index: 10;
+    }
+
+    .particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: fly 1.5s ease-out forwards;
+    }
+
+    /* Upgrade Panel */
+    .upgrade-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--darker);
+      z-index: 1000;
+      padding: 20px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .upgrade-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--gray);
+    }
+
+    .upgrade-header h2 {
+      color: var(--primary);
+    }
+
+    .upgrade-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .upgrade-card {
+      background-color: var(--dark);
+      border-radius: 15px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      border: 1px solid var(--gray);
+    }
+
+    .upgrade-header-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .upgrade-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(45deg, var(--primary), var(--secondary));
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+    }
+
+    .upgrade-info {
+      flex: 1;
+    }
+
+    .upgrade-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .upgrade-description {
+      color: var(--light-gray);
+      font-size: 0.9rem;
+    }
+
+    .upgrade-stats {
+      display: flex;
+      justify-content: space-between;
+      background-color: var(--darker);
+      padding: 10px 15px;
+      border-radius: 10px;
+    }
+
+    .upgrade-action {
+      display: flex;
+      justify-content: center;
+    }
+
+    .upgrade-btn {
+      padding: 12px 30px;
+      width: 100%;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .upgrade-btn:disabled {
+      background: var(--gray);
+      color: var(--light-gray);
+      cursor: not-allowed;
+    }
+
+    /* Notification */
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--dark);
+      padding: 15px 20px;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      z-index: 1001;
+      display: none;
+    }
+
+    .notification i {
+      color: var(--accent);
+    }
+
+    /* Ad container */
+    .ad-container {
+      margin: 20px 0;
+      padding: 10px;
+      background-color: var(--dark);
+      border-radius: 10px;
+      text-align: center;
+      min-height: 100px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Shop items */
+    .shop-item {
+      background-color: var(--dark);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      border: 1px solid var(--gray);
+    }
+
+    .shop-item-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(45deg, var(--primary), var(--secondary));
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+    }
+
+    .shop-item-info {
+      flex: 1;
+    }
+
+    .shop-item-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .shop-item-description {
+      color: var(--light-gray);
+      font-size: 0.9rem;
+    }
+
+    .shop-item-action {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    /* Energy regeneration animation */
+    @keyframes energy-pulse {
+      0% { text-shadow: 0 0 5px var(--accent); }
+      50% { text-shadow: 0 0 15px var(--accent); }
+      100% { text-shadow: 0 0 5px var(--accent); }
+    }
+
+    .energy-regen {
+      animation: energy-pulse 1.5s infinite;
+    }
+
+    /* Evolution animation */
+    @keyframes evolve {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    .evolving {
+      animation: evolve 0.5s ease-in-out;
+    }
+
+    /* Timer for jobs */
+    .job-timer {
+      font-size: 0.8rem;
+      color: var(--primary);
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="currency">
+        <i class="fas fa-coins"></i>
+        <span id="coins">0</span>
+      </div>
+      <div class="currency">
+        <i class="fas fa-bolt"></i>
+        <span id="energy">500</span>/<span id="max-energy">500</span>
+      </div>
+    </header>
+
+    <!-- Home Screen -->
+    <div id="home-screen" class="screen active">
+      <div class="hamster-container">
+        <div id="hamster">
+          🐹
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-row">
+          <span>Level</span>
+          <span id="level">1</span>
+        </div>
+        <div class="stat-row">
+          <span>Earn/Tap</span>
+          <span id="earn">+1</span>
+        </div>
+        <div class="stat-row">
+          <span>To Next Level</span>
+          <span id="need">5,000</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress"></div>
+        </div>
+        <div class="stat-row">
+          <span>Coins</span>
+          <span id="coins-display">0</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="boostBtn">
+          <i class="fas fa-bolt"></i> Boost
+        </button>
+        <button class="btn btn-secondary" id="upgradeBtn">
+          <i class="fas fa-arrow-up"></i> Upgrades
+        </button>
+      </div>
+    </div>
+
+    <!-- Work Screen -->
+    <div id="work-screen" class="screen">
+      <div class="work-header">
+        <h2>Work & Earn</h2>
+        <p>Complete jobs to earn coins and experience</p>
+      </div>
+
+      <div class="ad-container">
+        <!-- Ad space would go here -->
+        <p>Ad would display here</p>
+      </div>
+
+      <div class="job-list">
+        <div class="job-card">
+          <div class="job-header">
+            <div class="job-icon">
+              <i class="fas fa-utensils"></i>
+            </div>
+            <div class="job-info">
+              <div class="job-title">Waitress</div>
+              <div class="job-description">Serve food in a busy restaurant</div>
+              <div class="job-timer" id="waitress-timer"></div>
+            </div>
+          </div>
+          <div class="job-stats">
+            <div class="stat">
+              <i class="fas fa-coins"></i>
+              <span>50 coins</span>
+            </div>
+            <div class="stat">
+              <i class="fas fa-clock"></i>
+              <span>1 min</span>
+            </div>
+            <div class="stat">
+              <i class="fas fa-bolt"></i>
+              <span>10 energy</span>
+            </div>
+          </div>
+          <div class="job-action">
+            <button class="work-btn" data-job="waitress" data-reward="50" data-duration="60" data-energy="10">
+              Start Working
+            </button>
+          </div>
+        </div>
+
+        <div class="job-card">
+          <div class="job-header">
+            <div class="job-icon">
+              <i class="fas fa-laptop-code"></i>
+            </div>
+            <div class="job-info">
+              <div class="job-title">Freelancer</div>
+              <div class="job-description">Complete coding projects</div>
+              <div class="job-timer" id="freelancer-timer"></div>
+            </div>
+          </div>
+          <div class="job-stats">
+            <div class="stat">
+              <i class="fas fa-coins"></i>
+              <span>150 coins</span>
+            </div>
+            <div class="stat">
+              <i class="fas fa-clock"></i>
+              <span>3 min</span>
+            </div>
+            <div class="stat">
+              <i class="fas fa-bolt"></i>
+              <span>25 energy</span>
+            </div>
+          </div>
+          <div class="job-action">
+            <button class="work-btn" data-job="freelancer" data-reward="150" data-duration="180" data-energy="25">
+              Start Working
+            </button>
+          </div>
+        </div>
+
+        <div class="job-card">
+          <div class="job-header">
+            <div class="job-icon">
+              <i class="fas fa-briefcase"></i>
+            </div>
+            <div class="job-info">
+              <div class="job-title">Office Worker</div>
+              <div class="job-description">Handle paperwork and meetings</div>
+              <div class="job-timer" id="office-timer"></div>
+            </div>
+          </div>
+          <div class="job-stats">
+            <div class="stat">
+              <i class="fas fa-coins"></i>
+              <span>300 coins</span>
+            </div>
+            <div class="stat">
+              <i class="fas fa-clock"></i>
+              <span>5 min</span>
+            </div>
+            <div class="stat">
+              <i class="fas fa-bolt"></i>
+              <span>40 energy</span>
+            </div>
+          </div>
+          <div class="job-action">
+            <button class="work-btn" data-job="office" data-reward="300" data-duration="300" data-energy="40">
+              Start Working
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shop Screen -->
+    <div id="shop-screen" class="screen">
+      <div class="work-header">
+        <h2>Item Shop</h2>
+        <p>Purchase items to boost your hamster's abilities</p>
+      </div>
+
+      <div class="shop-list">
+        <div class="shop-item">
+          <div class="shop-item-icon">
+            <i class="fas fa-arrow-up"></i>
+          </div>
+          <div class="shop-item-info">
+            <div class="shop-item-title">Golden Wheel</div>
+            <div class="shop-item-description">+2 coins per tap</div>
+          </div>
+          <div class="shop-item-action">
+            <div>5,000 coins</div>
+            <button class="btn btn-primary shop-buy" data-item="goldenWheel" data-cost="5000">
+              Buy
+            </button>
+          </div>
+        </div>
+
+        <div class="shop-item">
+          <div class="shop-item-icon">
+            <i class="fas fa-battery-full"></i>
+          </div>
+          <div class="shop-item-info">
+            <div class="shop-item-title">Energy Drink</div>
+            <div class="shop-item-description">+100 max energy</div>
+          </div>
+          <div class="shop-item-action">
+            <div>30 coins</div>
+            <button class="btn btn-primary shop-buy" data-item="energyDrink" data-cost="3000">
+              Buy
+            </button>
+          </div>
+        </div>
+
+        <div class="shop-item">
+          <div class="shop-item-icon">
+            <i class="fas fa-gem"></i>
+          </div>
+          <div class="shop-item-info">
+            <div class="shop-item-title">Lucky Charm</div>
+            <div class="shop-item-description">20% chance for double coins</div>
+          </div>
+          <div class="shop-item-action">
+            <div>100 coins</div>
+            <button class="btn btn-primary shop-buy" data-item="luckyCharm" data-cost="10000">
+              Buy
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rank Screen -->
+    <div id="rank-screen" class="screen">
+      <div class="work-header">
+        <h2>Rankings</h2>
+        <p>Compare your progress with other hamsters</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat-row">
+          <span>Your Level</span>
+          <span id="rank-level">1</span>
+        </div>
+        <div class="stat-row">
+          <span>Total Coins Earned</span>
+          <span id="total-coins">0</span>
+        </div>
+        <div class="stat-row">
+          <span>Total Taps</span>
+          <span id="total-taps">0</span>
+        </div>
+        <div class="stat-row">
+          <span>Global Rank</span>
+          <span>#12,345</span>
+        </div>
+      </div>
+
+      <div class="ad-container">
+        <!-- Ad space would go here -->
+        <p>Ad would display here</p>
+      </div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div id="settings-screen" class="screen">
+      <div class="work-header">
+        <h2>Settings</h2>
+        <p>Customize your game experience</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat-row">
+          <span>Sound Effects</span>
+          <label class="switch">
+            <input type="checkbox" id="sound-toggle" checked>
+            <span class="slider round"></span>
+          </label>
+        </div>
+        <div class="stat-row">
+          <span>Music</span>
+          <label class="switch">
+            <input type="checkbox" id="music-toggle">
+            <span class="slider round"></span>
+          </label>
+        </div>
+        <div class="stat-row">
+          <span>Notifications</span>
+          <label class="switch">
+            <input type="checkbox" id="notifications-toggle" checked>
+            <span class="slider round"></span>
+          </label>
+        </div>
+        <div class="stat-row">
+          <span>Vibration</span>
+          <label class="switch">
+            <input type="checkbox" id="vibration-toggle" checked>
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="actions" style="margin-top: 30px;">
+        <button class="btn btn-secondary" id="save-cloud-btn">
+          <i class="fas fa-cloud-upload-alt"></i> Save to Cloud
+        </button>
+        <button class="btn btn-secondary" id="reset-btn">
+          <i class="fas fa-trash"></i> Reset Game
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" data-screen="home-screen">
+      <i class="fas fa-home"></i>
+      <span>Home</span>
+    </div>
+    <div class="nav-item" data-screen="work-screen">
+      <i class="fas fa-hard-hat"></i>
+      <span>Work</span>
+    </div>
+    <div class="nav-item" data-screen="shop-screen">
+      <i class="fas fa-store"></i>
+      <span>Shop</span>
+    </div>
+    <div class="nav-item" data-screen="rank-screen">
+      <i class="fas fa-trophy"></i>
+      <span>Rank</span>
+    </div>
+    <div class="nav-item" data-screen="settings-screen">
+      <i class="fas fa-cog"></i>
+      <span>Settings</span>
+    </div>
+  </div>
+
+  <div class="upgrade-panel" id="upgradePanel">
+    <div class="upgrade-header">
+      <h2>Upgrades</h2>
+      <button class="btn btn-secondary" id="closeUpgrades">
+        <i class="fas fa-times"></i> Close
+      </button>
+    </div>
+    
+    <div class="upgrade-list">
+      <div class="upgrade-card">
+        <div class="upgrade-header-info">
+          <div class="upgrade-icon">
+            <i class="fas fa-hand-point-up"></i>
+          </div>
+          <div class="upgrade-info">
+            <div class="upgrade-title">Tap Strength</div>
+            <div class="upgrade-description">Increase coins per tap</div>
+          </div>
+        </div>
+        <div class="upgrade-stats">
+          <div class="stat">
+            <i class="fas fa-coins"></i>
+            <span>+<span id="tap-strength-value">1</span> coins</span>
+          </div>
+          <div class="stat">
+            <i class="fas fa-arrow-up"></i>
+            <span>Level <span id="tap-strength-level">1</span></span>
+          </div>
+        </div>
+        <div class="upgrade-action">
+          <button class="upgrade-btn" id="upgrade-tap-strength" data-cost="100">
+            Upgrade - 100 coins
+          </button>
+        </div>
+      </div>
+
+      <div class="upgrade-card">
+        <div class="upgrade-header-info">
+          <div class="upgrade-icon">
+            <i class="fas fa-battery-full"></i>
+          </div>
+          <div class="upgrade-info">
+            <div class="upgrade-title">Energy Capacity</div>
+            <div class="upgrade-description">Increase maximum energy</div>
+          </div>
+        </div>
+        <div class="upgrade-stats">
+          <div class="stat">
+            <i class="fas fa-bolt"></i>
+            <span><span id="energy-capacity-value">500</span> max energy</span>
+          </div>
+          <div class="stat">
+            <i class="fas fa-arrow-up"></i>
+            <span>Level <span id="energy-capacity-level">1</span></span>
+          </div>
+        </div>
+        <div class="upgrade-action">
+          <button class="upgrade-btn" id="upgrade-energy-capacity" data-cost="200">
+            Upgrade - 200 coins
+          </button>
+        </div>
+      </div>
+
+      <div class="upgrade-card">
+        <div class="upgrade-header-info">
+          <div class="upgrade-icon">
+            <i class="fas fa-sync-alt"></i>
+          </div>
+          <div class="upgrade-info">
+            <div class="upgrade-title">Energy Regen</div>
+            <div class="upgrade-description">Increase energy regeneration rate</div>
+          </div>
+        </div>
+        <div class="upgrade-stats">
+          <div class="stat">
+            <i class="fas fa-bolt"></i>
+            <span><span id="energy-regen-value">1</span> energy/sec</span>
+          </div>
+          <div class="stat">
+            <i class="fas fa-arrow-up"></i>
+            <span>Level <span id="energy-regen-level">1</span></span>
+          </div>
+        </div>
+        <div class="upgrade-action">
+          <button class="upgrade-btn" id="upgrade-energy-regen" data-cost="300">
+            Upgrade - 300 coins
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notification" id="notification">
+    <i class="fas fa-check-circle"></i>
+    <span id="notification-text">Level Up!</span>
+  </div>
+
+  <script>
+    // Game state
+    let coins = 0;
+    let totalCoins = 0;
+    let level = 1;
+    let earnPerTap = 1;
+    let energy = 500;
+    let maxEnergy = 500;
+    let energyRegenRate = 0.5; // Energy regenerated per second
+    let needToLevel = 50;
+    let profitPerHour = 0;
+    let activeJobs = {};
+    let totalTaps = 0;
+    let upgrades = {
+      tapStrength: { level: 1, cost: 100 },
+      energyCapacity: { level: 1, cost: 200 },
+      energyRegen: { level: 1, cost: 300 }
+    };
+    let items = {
+      goldenWheel: false,
+      energyDrink: false,
+      luckyCharm: false
+    };
+    let lastSave = Date.now();
+    
+    // DOM elements
+    const coinsEl = document.getElementById("coins");
+    const coinsDisplayEl = document.getElementById("coins-display");
+    const levelEl = document.getElementById("level");
+    const earnEl = document.getElementById("earn");
+    const needEl = document.getElementById("need");
+    const progressBar = document.getElementById("progress");
+    const energyEl = document.getElementById("energy");
+    const maxEnergyEl = document.getElementById("max-energy");
+    const hamsterEl = document.getElementById("hamster");
+    const boostBtn = document.getElementById("boostBtn");
+    const upgradeBtn = document.getElementById("upgradeBtn");
+    const upgradePanel = document.getElementById("upgradePanel");
+    const closeUpgradesBtn = document.getElementById("closeUpgrades");
+    const notification = document.getElementById("notification");
+    const notificationText = document.getElementById("notification-text");
+    const navItems = document.querySelectorAll(".nav-item");
+    const screens = document.querySelectorAll(".screen");
+    const workButtons = document.querySelectorAll('.work-btn');
+    const shopButtons = document.querySelectorAll('.shop-buy');
+    const upgradeButtons = {
+      tapStrength: document.getElementById("upgrade-tap-strength"),
+      energyCapacity: document.getElementById("upgrade-energy-capacity"),
+      energyRegen: document.getElementById("upgrade-energy-regen")
+    };
+    
+    // Navigation
+    navItems.forEach(item => {
+      item.addEventListener("click", () => {
+        const screenId = item.getAttribute("data-screen");
+        
+        // Update active nav item
+        navItems.forEach(nav => nav.classList.remove("active"));
+        item.classList.add("active");
+        
+        // Show selected screen
+        screens.forEach(screen => screen.classList.remove("active"));
+        document.getElementById(screenId).classList.add("active");
+      });
+    });
+    
+    // Format numbers with commas
+    function formatNumber(num) {
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    
+    // Update UI elements
+    function updateUI() {
+      coinsEl.innerText = formatNumber(coins);
+      if (coinsDisplayEl) coinsDisplayEl.innerText = formatNumber(coins);
+      levelEl.innerText = level;
+      earnEl.innerText = "+" + earnPerTap;
+      needEl.innerText = formatNumber(needToLevel);
+      energyEl.innerText = Math.floor(energy);
+      maxEnergyEl.innerText = maxEnergy;
+      
+      // Update progress bar
+      let percent = (coins % needToLevel) / needToLevel * 100;
+      progressBar.style.width = percent + "%";
+      
+      // Animate energy text when regenerating
+      if (energy < maxEnergy) {
+        energyEl.classList.add('energy-regen');
+      } else {
+        energyEl.classList.remove('energy-regen');
+      }
+      
+      // Update upgrade buttons
+      updateUpgradeButtons();
+      
+      // Update shop
+      updateShopButtons();
+      
+      // Update rank screen
+      document.getElementById('total-coins').innerText = formatNumber(totalCoins);
+      document.getElementById('total-taps').innerText = formatNumber(totalTaps);
+      document.getElementById('rank-level').innerText = level;
+    }
+    
+    // Update upgrade buttons state
+    function updateUpgradeButtons() {
+      for (const upgrade in upgradeButtons) {
+        const button = upgradeButtons[upgrade];
+        const cost = upgrades[upgrade].cost;
+        
+        button.disabled = coins < cost;
+        button.textContent = `Upgrade - ${formatNumber(cost)} coins`;
+        
+        // Update upgrade values display
+        document.getElementById(`${upgrade}-value`).textContent = 
+          upgrade === 'tapStrength' ? earnPerTap : 
+          upgrade === 'energyCapacity' ? maxEnergy : 
+          energyRegenRate.toFixed(1);
+          
+        document.getElementById(`${upgrade}-level`).textContent = upgrades[upgrade].level;
+      }
+    }
+    
+    // Update shop buttons state
+    function updateShopButtons() {
+      shopButtons.forEach(button => {
+        const item = button.getAttribute('data-item');
+        const cost = parseInt(button.getAttribute('data-cost'));
+        
+        if (items[item]) {
+          button.disabled = true;
+          button.textContent = 'Purchased';
+        } else {
+          button.disabled = coins < cost;
+          button.textContent = `Buy - ${formatNumber(cost)} coins`;
+        }
+      });
+    }
+    
+    // Create flying coin animation
+    function createFlyingCoin() {
+      let coin = document.createElement("div");
+      coin.classList.add("coin");
+      coin.innerText = "💰";
+      coin.style.left = (Math.random() * 100 - 50) + "px";
+      hamsterEl.appendChild(coin);
+      
+      setTimeout(() => { coin.remove(); }, 100);
+    }
+    
+    // Create particle effect
+    function createParticles() {
+      for (let i = 0; i < 5; i++) {
+        let particle = document.createElement("div");
+        particle.classList.add("particle");
+        particle.style.left = (Math.random() * 100 - 50) + "px";
+        particle.style.backgroundColor = i % 2 === 0 ? "#00bfff" : "#ffcc00";
+        hamsterEl.appendChild(particle);
+        
+        setTimeout(() => { particle.remove(); }, 1500);
+      }
+    }
+    
+    // Show notification
+    function showNotification(message) {
+      notificationText.innerText = message;
+      notification.style.display = "flex";
+      
+      setTimeout(() => {
+        notification.style.display = "none";
+      }, 3000);
+    }
+    
+    // Level up handler
+    function levelUp() {
+      // Don't reset coins, just increase requirements
+      level++;
+      earnPerTap += Math.floor(level / 2);
+      needToLevel = 5000 * Math.pow(1.5, level - 1);
+      
+      // Animate hamster on level up
+      hamsterEl.classList.add('evolving');
+      setTimeout(() => {
+        hamsterEl.classList.remove('evolving');
+      }, 500);
+      
+      showNotification("🎉 Level Up! You are now Level " + level);
+    }
+    
+    // Hamster click handler
+    hamsterEl.addEventListener("click", () => {
+      if (energy > 0) {
+        // Calculate coins earned (with potential bonus from lucky charm)
+        let coinsEarned = earnPerTap;
+        if (items.luckyCharm && Math.random() < 0.2) {
+          coinsEarned *= 2;
+          showNotification("🍀 Lucky! Double coins!");
+        }
+        
+        coins += coinsEarned;
+        totalCoins += coinsEarned;
+        energy--;
+        totalTaps++;
+        
+        createFlyingCoin();
+        createParticles();
+        
+        if (coins >= needToLevel) {
+          levelUp();
+        }
+        
+        updateUI();
+      } else {
+        showNotification("⚡ Energy empty! Wait for regeneration or use Boost.");
+      }
+    });
+    
+    // Boost button handler
+    boostBtn.addEventListener("click", () => {
+      energy = maxEnergy;
+      updateUI();
+      showNotification("⚡ Energy Refreshed!");
+    });
+    
+    // Upgrade panel handlers
+    upgradeBtn.addEventListener("click", () => {
+      upgradePanel.style.display = "block";
+    });
+    
+    closeUpgradesBtn.addEventListener("click", () => {
+      upgradePanel.style.display = "none";
+    });
+    
+    // Upgrade handlers
+    upgradeButtons.tapStrength.addEventListener('click', function() {
+      if (coins >= upgrades.tapStrength.cost) {
+        coins -= upgrades.tapStrength.cost;
+        earnPerTap += 1;
+        upgrades.tapStrength.level++;
+        upgrades.tapStrength.cost = Math.floor(upgrades.tapStrength.cost * 1.5);
+        
+        updateUI();
+        showNotification("Tap strength upgraded to level " + upgrades.tapStrength.level);
+      }
+    });
+    
+    upgradeButtons.energyCapacity.addEventListener('click', function() {
+      if (coins >= upgrades.energyCapacity.cost) {
+        coins -= upgrades.energyCapacity.cost;
+        maxEnergy += 100;
+        energy += 100; // Also refill some energy
+        upgrades.energyCapacity.level++;
+        upgrades.energyCapacity.cost = Math.floor(upgrades.energyCapacity.cost * 1.5);
+        
+        updateUI();
+        showNotification("Energy capacity upgraded to level " + upgrades.energyCapacity.level);
+      }
+    });
+    
+    upgradeButtons.energyRegen.addEventListener('click', function() {
+      if (coins >= upgrades.energyRegen.cost) {
+        coins -= upgrades.energyRegen.cost;
+        energyRegenRate += 0.1;
+        upgrades.energyRegen.level++;
+        upgrades.energyRegen.cost = Math.floor(upgrades.energyRegen.cost * 1.5);
+        
+        updateUI();
+        showNotification("Energy regeneration upgraded to level " + upgrades.energyRegen.level);
+      }
+    });
+    
+    // Shop item handlers
+    shopButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        const item = this.getAttribute('data-item');
+        const cost = parseInt(this.getAttribute('data-cost'));
+        
+        if (items[item]) {
+          showNotification("You already own this item!");
+          return;
+        }
+        
+        if (coins >= cost) {
+          coins -= cost;
+          items[item] = true;
+          
+          // Apply item effects
+          if (item === 'goldenWheel') {
+            earnPerTap += 2;
+            showNotification("Golden Wheel purchased! +2 coins per tap.");
+          } else if (item === 'energyDrink') {
+            maxEnergy += 100;
+            energy += 100;
+            showNotification("Energy Drink purchased! +100 max energy.");
+          } else if (item === 'luckyCharm') {
+            showNotification("Lucky Charm purchased! 20% chance for double coins.");
+          }
+          
+          updateUI();
+        } else {
+          showNotification("Not enough coins to purchase this item!");
+        }
+      });
+    });
+    
+    // Work system
+    workButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        const job = this.getAttribute('data-job');
+        const reward = parseInt(this.getAttribute('data-reward'));
+        const duration = parseInt(this.getAttribute('data-duration'));
+        const energyCost = parseInt(this.getAttribute('data-energy'));
+        
+        if (activeJobs[job]) {
+          showNotification("Already working this job!");
+          return;
+        }
+        
+        if (energy < energyCost) {
+          showNotification("Not enough energy for this job!");
+          return;
+        }
+        
+        // Deduct energy
+        energy -= energyCost;
+        updateUI();
+        
+        // Update button state
+        this.classList.add('working');
+        this.textContent = 'Working...';
+        this.disabled = true;
+        
+        // Store job info
+        const startTime = Date.now();
+        activeJobs[job] = {
+          reward: reward,
+          startTime: startTime,
+          endTime: startTime + (duration * 1000)
+        };
+        
+        showNotification(`Started working as ${job}!`);
+        
+        // Update timer display
+        const timerElement = document.getElementById(`${job}-timer`);
+        if (timerElement) {
+          const timerInterval = setInterval(() => {
+            if (!activeJobs[job]) {
+              clearInterval(timerInterval);
+              return;
+            }
+            
+            const remaining = Math.max(0, Math.ceil((activeJobs[job].endTime - Date.now()) / 1000));
+            const minutes = Math.floor(remaining / 60);
+            const seconds = remaining % 60;
+            timerElement.textContent = `Time left: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (remaining === 0) {
+              clearInterval(timerInterval);
+              timerElement.textContent = '';
+            }
+          }, 1000);
+        }
+        
+        // Set completion timeout
+        setTimeout(() => {
+          if (activeJobs[job]) {
+            // Reward player
+            coins += reward;
+            totalCoins += reward;
+            delete activeJobs[job];
+            
+            // Reset button
+            this.classList.remove('working');
+            this.textContent = 'Start Working';
+            this.disabled = false;
+            
+            // Clear timer
+            const timerElement = document.getElementById(`${job}-timer`);
+            if (timerElement) timerElement.textContent = '';
+            
+            // Check for level up
+            if (coins >= needToLevel) {
+              levelUp();
+            }
+            
+            updateUI();
+            showNotification(`Job completed! Earned ${reward} coins.`);
+          }
+        }, duration * 1000);
+      });
+    });
+    
+    // Energy regeneration system
+    setInterval(() => {
+      if (energy < maxEnergy) {
+        energy = Math.min(maxEnergy, energy + energyRegenRate);
+        updateUI();
+      }
+    }, 1000);
+    
+    // Auto-save game every 30 seconds
+    setInterval(() => {
+      saveGame();
+    }, 30000);
+    
+    // Save game function
+    function saveGame() {
+      const gameData = {
+        coins,
+        totalCoins,
+        level,
+        earnPerTap,
+        energy,
+        maxEnergy,
+        energyRegenRate,
+        needToLevel,
+        totalTaps,
+        activeJobs,
+        upgrades,
+        items,
+        lastSave: Date.now()
+      };
+      
+      localStorage.setItem('hamsterGame', JSON.stringify(gameData));
+    }
+    
+    // Load saved game
+    function loadGame() {
+      const savedGame = localStorage.getItem('hamsterGame');
+      if (savedGame) {
+        const gameData = JSON.parse(savedGame);
+        coins = gameData.coins || 0;
+        totalCoins = gameData.totalCoins || 0;
+        level = gameData.level || 1;
+        earnPerTap = gameData.earnPerTap || 1;
+        energy = gameData.energy || 500;
+        maxEnergy = gameData.maxEnergy || 500;
+        energyRegenRate = gameData.energyRegenRate || 0.5;
+        needToLevel = gameData.needToLevel || 5000;
+        totalTaps = gameData.totalTaps || 0;
+        activeJobs = gameData.activeJobs || {};
+        upgrades = gameData.upgrades || {
+          tapStrength: { level: 1, cost: 100 },
+          energyCapacity: { level: 1, cost: 200 },
+          energyRegen: { level: 1, cost: 300 }
+        };
+        items = gameData.items || {
+          goldenWheel: false,
+          energyDrink: false,
+          luckyCharm: false
+        };
+        
+        // Check for any completed jobs during offline time
+        const now = Date.now();
+        for (const job in activeJobs) {
+          if (activeJobs[job].endTime <= now) {
+            // Job completed while offline
+            const reward = activeJobs[job].reward;
+            coins += reward;
+            totalCoins += reward;
+            showNotification(`Completed ${job} job while away! Earned ${reward} coins.`);
+            delete activeJobs[job];
+            
+            // Reset job button
+            const jobButton = document.querySelector(`.work-btn[data-job="${job}"]`);
+            if (jobButton) {
+              jobButton.classList.remove('working');
+              jobButton.textContent = 'Start Working';
+              jobButton.disabled = false;
+            }
+            
+            // Clear timer
+            const timerElement = document.getElementById(`${job}-timer`);
+            if (timerElement) timerElement.textContent = '';
+            
+            // Check for level up
+            if (coins >= needToLevel) {
+              levelUp();
+            }
+          } else {
+            // Job still in progress, restart timer
+            const jobButton = document.querySelector(`.work-btn[data-job="${job}"]`);
+            if (jobButton) {
+              jobButton.classList.add('working');
+              jobButton.textContent = 'Working...';
+              jobButton.disabled = true;
+              
+              // Calculate remaining time
+              const remainingTime = activeJobs[job].endTime - now;
+              
+              // Set new timeout
+              setTimeout(() => {
+                if (activeJobs[job]) {
+                  const reward = activeJobs[job].reward;
+                  coins += reward;
+                  totalCoins += reward;
+                  delete activeJobs[job];
+                  
+                  jobButton.classList.remove('working');
+                  jobButton.textContent = 'Start Working';
+                  jobButton.disabled = false;
+                  
+                  const timerElement = document.getElementById(`${job}-timer`);
+                  if (timerElement) timerElement.textContent = '';
+                  
+                  if (coins >= needToLevel) {
+                    levelUp();
+                  }
+                  
+                  updateUI();
+                  showNotification(`Job completed! Earned ${reward} coins.`);
+                }
+              }, remainingTime);
+            }
+          }
+        }
+        
+        showNotification("Game loaded successfully!");
+      }
+    }
+    
+    // Initialize game
+    function init() {
+      loadGame();
+      updateUI();
+      
+      // Animate hamster on load
+      hamsterEl.style.animation = "bounce 1s, pulse 2s infinite";
+      setTimeout(() => {
+        hamsterEl.style.animation = "pulse 2s infinite";
+      }, 1000);
+    }
+    
+    // Start the game
+    init();
+  </script>
+</body>
+</html>
